@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <title>The Quark - Hub</title>
+    <style>
+        html, body { width: 800px; height: 600px; margin: 0; padding: 0; background: #1a1a1a; color: #eee; font-family: sans-serif; overflow: hidden; }
+        #appContainer { width: 100%; height: 100%; overflow-y: auto; padding: 15px; box-sizing: border-box; }
+        h2 { margin-top: 0; margin-bottom: 10px; font-size: 15px; text-align: center; color: #aaa; }
+        input, textarea { width: 100%; margin-bottom: 6px; padding: 8px; background: #333; color: white; border: 1px solid #555; box-sizing: border-box; font-size: 12px; border-radius: 4px; }
+        button { padding: 10px; width: 100%; cursor: pointer; background: #007bff; color: white; border: none; font-weight: bold; margin-bottom: 6px; font-size: 13px; border-radius: 4px; }
+        #loadBtn { background: #6f42c1; font-size: 14px; }
+        #loadBtn:hover { background: #5a32a3; }
+        #genBtn { background: #28a745; font-size: 14px; margin-top: 4px; }
+        #genBtn:hover { background: #218838; }
+        #bufferBtn { background: #ff6f00; font-size: 13px; margin-top: 6px; }
+        #bufferBtn:hover { background: #e65a00; }
+        details { background: #252525; padding: 8px; border: 1px solid #3c3c3c; border-radius: 4px; margin-bottom: 8px; }
+        summary { font-size: 12px; color: #ffc107; font-weight: bold; cursor: pointer; user-select: none; }
+        .api-group { background: #1e1e1e; padding: 8px; border-radius: 4px; margin-top: 6px; border: 1px solid #2d2d2d; }
+        .api-group h4 { margin: 0 0 6px 0; font-size: 11px; color: #ffc107; text-transform: uppercase; letter-spacing: 0.5px; }
+        .api-group .hint { font-size: 10px; color: #888; margin: -4px 0 4px 0; }
+        .api-group .hint a { color: #4aa3ff; text-decoration: none; }
+        .compact-row { display: flex; gap: 6px; margin-top: 6px; }
+        .compact-row input { margin-bottom: 0; }
+        .output-box { margin-top: 4px; margin-bottom: 10px; background: #000; padding: 10px; border: 1px solid #444; min-height: 40px; max-height: 100px; overflow-y: auto; white-space: pre-wrap; user-select: text; font-size: 12px; border-radius: 4px; }
+        label { display: block; margin-top: 6px; margin-bottom: 2px; font-size: 11px; color: #aaa; font-weight: bold; }
+        .section-header { display: flex; justify-content: flex-start; align-items: center; margin-top: 6px; margin-bottom: 4px; gap: 8px; }
+        .section-title { font-size: 13px; color: #007bff; font-weight: bold; }
+        .copy-btn { padding: 3px 8px; background: #6c757d; color: white; border: none; font-weight: bold; cursor: pointer; font-size: 11px; border-radius: 3px; width: auto !important; }
+        #previewContainer { margin-top: 10px; margin-bottom: 15px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; box-sizing: border-box; }
+        .image-card { background: #222; border: 1px solid #444; border-radius: 6px; padding: 8px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 260px; position: relative; }
+        .image-card span.card-title { display: block; font-size: 11px; font-weight: bold; margin-bottom: 6px; color: #ffc107; }
+        .image-card img { width: 100%; height: auto; border-radius: 4px; border: 1px solid #333; background: #111; cursor: pointer; }
+        .image-card img.selected { border: 2px solid #ff6f00; box-shadow: 0 0 8px #ff6f00; }
+        .image-card .status { font-size: 12px; color: #aaa; margin-top: 30px; padding: 0 6px; }
+        .image-card .status.warn { color: #ffc107; }
+        .image-card .status.err { color: #dc3545; }
+        .image-card .pick-label { font-size: 10px; color: #888; margin-top: 4px; }
+        .image-card.selected-card { border-color: #ff6f00; }
+        #bufferStatus { font-size: 11px; color: #aaa; margin-top: 4px; text-align: center; min-height: 14px; }
+    </style>
+</head>
+<body>
+
+    <div id="appContainer">
+        <h2>The Quark - Hub</h2>
+
+        <button id="loadBtn">🎵 Suno adatok betöltése</button>
+
+        <details>
+            <summary>⚙️ API Kulcsok & Konfiguráció (mind egy helyen)</summary>
+
+            <div class="api-group">
+                <h4>🎵 Suno dal-adatok</h4>
+                <div class="compact-row">
+                    <input type="text" id="trackTitle" placeholder="Dal címe">
+                    <input type="text" id="musicPrompt" placeholder="Zenei stílus">
+                </div>
+                <textarea id="lyrics" placeholder="Dalszöveg" rows="2" style="margin-top:6px;"></textarea>
+            </div>
+
+            <div class="api-group">
+                <h4>🤗 Hugging Face</h4>
+                <div class="hint">Ingyenes tier · <a href="https://huggingface.co/settings/tokens" target="_blank">token igénylés</a></div>
+                <input type="password" id="hfApiKey" placeholder="hf_...">
+            </div>
+
+            <div class="api-group">
+                <h4>🎨 Prodia</h4>
+                <div class="hint">~50 kép / nap · <a href="https://app.prodia.com/api" target="_blank">kulcs igénylés</a></div>
+                <input type="password" id="prodiaApiKey" placeholder="prodia key">
+            </div>
+
+            <div class="api-group">
+                <h4>☁️ Cloudflare Workers AI</h4>
+                <div class="hint">10 000 neuron / nap ingyen · <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank">token</a> (Workers AI: Read)</div>
+                <input type="text" id="cfAccountId" placeholder="Account ID">
+                <input type="password" id="cfApiToken" placeholder="API token">
+            </div>
+
+            <div class="api-group">
+                <h4>⚡ Segmind</h4>
+                <div class="hint">100 ingyen kredit · <a href="https://cloud.segmind.com/console/api-keys" target="_blank">kulcs</a></div>
+                <input type="password" id="segmindApiKey" placeholder="segmind key">
+            </div>
+
+            <div class="api-group">
+                <h4>🚀 Fal.ai</h4>
+                <div class="hint">Ingyenes kredit · <a href="https://fal.ai/dashboard/keys" target="_blank">kulcs</a></div>
+                <input type="password" id="falApiKey" placeholder="fal_...">
+            </div>
+
+            <div class="api-group">
+                <h4>📤 Buffer (social kiküldés)</h4>
+                <div class="hint">Ingyenes fiók · social fiókok bekötése · <a href="https://publish.buffer.com/developers/apps" target="_blank">Access Token generálás</a></div>
+                <input type="password" id="bufferAccessToken" placeholder="Buffer access token">
+                <input type="text" id="bufferProfileIds" placeholder="Profil ID-k, vesszővel elválasztva">
+                <div class="hint">Profil ID-ket a Buffer API-ból: <a href="https://api.bufferapp.com/1/profiles.json?access_token=YOUR_TOKEN" target="_blank">GET /1/profiles.json</a></div>
+            </div>
+        </details>
+
+        <label for="instructions">Generálási instrukciók:</label>
+        <textarea id="instructions" placeholder="Egyedi szempontok az AI számára..." rows="2"></textarea>
+
+        <button id="genBtn">Generálás indítása 🚀 (6 motor)</button>
+
+        <div class="section-header">
+            <button class="copy-btn" id="copySocialBtn">📋 Másolás</button>
+            <div class="section-title">1. Közösségi Média Poszt (Lokális sablon)</div>
+        </div>
+        <div id="socialOutput" class="output-box">A poszt itt jelenik meg...</div>
+
+        <div class="section-header">
+            <button class="copy-btn" id="copyVisualBtn">📋 Másolás</button>
+            <div class="section-title">2. Alap Vizuális Prompt</div>
+        </div>
+        <div id="visualOutput" class="output-box">Az angol nyelvű prompt itt jelenik meg...</div>
+
+        <div class="section-title" style="margin-top: 10px;">3. Kép Galéria (6 különböző motor · kattints a kiválasztáshoz)</div>
+        <div id="previewContainer"></div>
+
+        <button id="bufferBtn">📤 Küldés Buffer-re (kiválasztott kép + poszt)</button>
+        <div id="bufferStatus"></div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

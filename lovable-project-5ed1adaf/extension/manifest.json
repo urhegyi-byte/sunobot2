@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "The Quark - Content Generator",
+  "version": "1.3",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://suno.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://image.pollinations.ai/*",
+    "https://api-inference.huggingface.co/*",
+    "https://api.prodia.com/*",
+    "https://api.cloudflare.com/*",
+    "https://api.segmind.com/*",
+    "https://fal.run/*",
+    "https://api.bufferapp.com/*"
+  ],
+  "action": {
+    "default_popup": "index.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://suno.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ]
+}
